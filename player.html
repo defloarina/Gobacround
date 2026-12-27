@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Offline Video Player</title>
+    <style>
+        :root {
+            --primary-color: #e50914; /* Netflix Red */
+            --bg-color: #0f0f0f;
+            --card-bg: #1e1e1e;
+            --text-color: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-weight: 300;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+        }
+
+        /* Upload Area */
+        .upload-section {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px dashed #444;
+            margin-bottom: 30px;
+            transition: 0.3s;
+        }
+
+        .upload-section:hover {
+            border-color: var(--primary-color);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .custom-file-upload {
+            display: inline-block;
+            padding: 12px 24px;
+            cursor: pointer;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .custom-file-upload:hover {
+            background: #b20710;
+            transform: scale(1.05);
+        }
+
+        /* Video Player Styling */
+        .video-wrapper {
+            position: relative;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: none; /* Hidden until video loaded */
+        }
+
+        video {
+            width: 100%;
+            display: block;
+            outline: none;
+        }
+
+        /* Controls Overlay (Optional customization) */
+        .video-info {
+            margin-top: 15px;
+            text-align: left;
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .btn-group {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        button.action-btn {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button.action-btn:hover {
+            background: #444;
+        }
+
+        button.pip-btn {
+            background: #007bff;
+        }
+
+        button.pip-btn:hover {
+            background: #0056b3;
+        }
+
+        #fileNameDisplay {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>OFFLINE <span style="color: var(--primary-color);">PLAYER</span></h1>
+
+        <!-- Upload Section -->
+        <div class="upload-section">
+            <p>Pilih file video dari komputer Anda untuk diputar</p>
+            <label for="file-upload" class="custom-file-upload">
+                📁 Pilih Video
+            </label>
+            <input id="file-upload" type="file" accept="video/*" />
+            <div id="fileNameDisplay">Tidak ada file terpilih</div>
+        </div>
+
+        <!-- Video Player Section -->
+        <div class="video-wrapper" id="videoWrapper">
+            <video id="mainVideo" controls>
+                Your browser does not support HTML5 video.
+            </video>
+        </div>
+
+        <div class="btn-group" id="controlGroup" style="display: none;">
+            <button class="action-btn pip-btn" onclick="togglePiP()">🖼️ Picture in Picture</button>
+            <button class="action-btn" onclick="resetPlayer()">🔄 Ganti Video</button>
+        </div>
+
+        <div class="video-info" id="infoBox" style="display: none;">
+            <strong id="playingTitle">Nama File: </strong>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('file-upload');
+        const video = document.getElementById('mainVideo');
+        const videoWrapper = document.getElementById('videoWrapper');
+        const controlGroup = document.getElementById('controlGroup');
+        const infoBox = document.getElementById('infoBox');
+        const fileNameDisplay = document.getElementById('fileNameDisplay');
+        const playingTitle = document.getElementById('playingTitle');
+
+        // Event saat file dipilih
+        fileInput.addEventListener('change', function() {
+            const file = this.files[0];
+            
+            if (file) {
+                // Buat URL sementara untuk file lokal
+                const fileURL = URL.createObjectURL(file);
+                
+                // Set source video
+                video.src = fileURL;
+                
+                // Update UI
+                fileNameDisplay.textContent = `Terpilih: ${file.name}`;
+                playingTitle.textContent = `Memutar: ${file.name}`;
+                
+                // Tampilkan elemen player
+                videoWrapper.style.display = 'block';
+                controlGroup.style.display = 'flex';
+                infoBox.style.display = 'block';
+                
+                // Putar otomatis
+                video.play();
+            }
+        });
+
+        // Fungsi Picture in Picture
+        async function togglePiP() {
+            try {
+                if (document.pictureInPictureElement) {
+                    await document.exitPictureInPicture();
+                } else {
+                    if (video.readyState >= 2) {
+                        await video.requestPictureInPicture();
+                    } else {
+                        alert("Video belum siap.");
+                    }
+                }
+            } catch (error) {
+                console.error('Gagal masuk ke mode PiP:', error);
+                alert("Browser Anda mungkin tidak mendukung Picture-in-Picture.");
+            }
+        }
+
+        // Fungsi Reset
+        function resetPlayer() {
+            video.pause();
+            video.src = "";
+            videoWrapper.style.display = 'none';
+            controlGroup.style.display = 'none';
+            infoBox.style.display = 'none';
+            fileInput.value = "";
+            fileNameDisplay.textContent = "Tidak ada file terpilih";
+        }
+
+        // Membersihkan memori saat video diganti/ditutup
+        window.addEventListener('unload', () => {
+            if (video.src) {
+                URL.revokeObjectURL(video.src);
+            }
+        });
+    </script>
+</body>
+</html>
