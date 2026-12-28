@@ -3,201 +3,314 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modern Offline Video Player</title>
+    <title>Pro Video Player - Offline & Online</title>
     <style>
         :root {
-            --primary-color: #e50914; /* Netflix Red */
+            --primary-color: #e50914;
             --bg-color: #0f0f0f;
-            --card-bg: #1e1e1e;
+            --sidebar-bg: #1a1a1a;
+            --card-bg: #2a2a2a;
             --text-color: #ffffff;
+            --text-dim: #aaaaaa;
         }
 
         body {
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            font-family: 'Segoe UI', sans-serif;
             background-color: var(--bg-color);
             color: var(--text-color);
             margin: 0;
             display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 350px;
+            background-color: var(--sidebar-bg);
+            display: flex;
             flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-        }
-
-        .container {
-            width: 90%;
-            max-width: 1000px;
-            margin-top: 30px;
-            text-align: center;
-        }
-
-        h1 {
-            font-weight: 300;
-            letter-spacing: 2px;
-            margin-bottom: 30px;
-        }
-
-        /* Upload Area */
-        .upload-section {
-            background: var(--card-bg);
+            border-right: 1px solid #333;
             padding: 20px;
-            border-radius: 12px;
-            border: 2px dashed #444;
-            margin-bottom: 30px;
-            transition: 0.3s;
+            box-sizing: border-box;
         }
 
-        .upload-section:hover {
-            border-color: var(--primary-color);
+        .sidebar h2 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
 
-        input[type="file"] {
-            display: none;
+        .input-group {
+            margin-bottom: 20px;
         }
+
+        .input-group label {
+            display: block;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+            color: var(--text-dim);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            background: #333;
+            border: 1px solid #444;
+            color: white;
+            border-radius: 4px;
+            box-sizing: border-box;
+            margin-bottom: 10px;
+        }
+
+        .btn-add {
+            width: 100%;
+            padding: 10px;
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .btn-add:hover { background: #b20710; }
 
         .custom-file-upload {
-            display: inline-block;
-            padding: 12px 24px;
+            display: block;
+            text-align: center;
+            padding: 10px;
+            background: #444;
             cursor: pointer;
-            background: var(--primary-color);
-            color: white;
-            border-radius: 5px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        input[type="file"] { display: none; }
+
+        /* Playlist Area */
+        .playlist-container {
+            flex-grow: 1;
+            overflow-y: auto;
+            margin-top: 10px;
+            padding-right: 5px;
+        }
+
+        .playlist-item {
+            padding: 12px;
+            background: #252525;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .playlist-item:hover { background: #333; }
+        .playlist-item.active {
+            background: #333;
+            border-left: 3px solid var(--primary-color);
+        }
+
+        .playlist-item .remove-btn {
+            color: #ff4444;
             font-weight: bold;
-            transition: 0.3s;
+            padding: 0 5px;
         }
 
-        .custom-file-upload:hover {
-            background: #b20710;
-            transform: scale(1.05);
+        /* Main Player Area */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            align-items: center;
+            justify-content: center;
+            background-color: #000;
         }
 
-        /* Video Player Styling */
-        .video-wrapper {
+        .video-container {
+            width: 100%;
+            max-width: 1100px;
             position: relative;
-            background: #000;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            display: none; /* Hidden until video loaded */
         }
 
         video {
             width: 100%;
-            display: block;
-            outline: none;
-        }
-
-        /* Controls Overlay (Optional customization) */
-        .video-info {
-            margin-top: 15px;
-            text-align: left;
-            background: var(--card-bg);
-            padding: 15px;
             border-radius: 8px;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8);
         }
 
-        .btn-group {
-            margin-top: 10px;
+        .video-controls-extra {
+            margin-top: 20px;
             display: flex;
-            gap: 10px;
-            justify-content: center;
+            gap: 15px;
         }
 
-        button.action-btn {
-            background: #333;
-            color: white;
-            border: none;
+        .btn-action {
             padding: 10px 20px;
-            border-radius: 5px;
+            border-radius: 20px;
+            border: none;
             cursor: pointer;
-            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
-        button.action-btn:hover {
-            background: #444;
+        .pip-btn { background: #007bff; color: white; }
+        .clear-btn { background: #555; color: white; }
+
+        .now-playing {
+            margin-top: 15px;
+            color: var(--text-dim);
+            font-size: 0.9rem;
         }
 
-        button.pip-btn {
-            background: #007bff;
-        }
-
-        button.pip-btn:hover {
-            background: #0056b3;
-        }
-
-        #fileNameDisplay {
-            margin-top: 10px;
-            font-size: 0.9em;
-            color: #aaa;
-        }
+        /* Scrollbar styling */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #444; border-radius: 10px; }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <h1>OFFLINE <span style="color: var(--primary-color);">PLAYER</span></h1>
-
-        <!-- Upload Section -->
-        <div class="upload-section">
-            <p>Pilih file video dari komputer Anda untuk diputar</p>
-            <label for="file-upload" class="custom-file-upload">
-                📁 Pilih Video
-            </label>
-            <input id="file-upload" type="file" accept="video/*" />
-            <div id="fileNameDisplay">Tidak ada file terpilih</div>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>Pro Player</h2>
+        
+        <div class="input-group">
+            <label>Tambah Video Online (URL)</label>
+            <input type="text" id="urlInput" placeholder="https://example.com/video.mp4">
+            <button class="btn-add" onclick="addOnlineVideo()">Tambah URL</button>
         </div>
 
-        <!-- Video Player Section -->
-        <div class="video-wrapper" id="videoWrapper">
-            <video id="mainVideo" controls>
-                Your browser does not support HTML5 video.
-            </video>
+        <div class="input-group">
+            <label>Tambah File Offline</label>
+            <label for="file-upload" class="custom-file-upload">📁 Pilih File Video</label>
+            <input id="file-upload" type="file" accept="video/*" multiple />
         </div>
 
-        <div class="btn-group" id="controlGroup" style="display: none;">
-            <button class="action-btn pip-btn" onclick="togglePiP()">🖼️ Picture in Picture</button>
-            <button class="action-btn" onclick="resetPlayer()">🔄 Ganti Video</button>
+        <hr style="width: 100%; border: 0; border-top: 1px solid #333; margin: 10px 0;">
+        
+        <label style="font-size: 0.8rem; color: var(--text-dim);">PLAYLIST</label>
+        <div class="playlist-container" id="playlist">
+            <!-- Playlist items will appear here -->
+        </div>
+    </div>
+
+    <!-- Main Player -->
+    <div class="main-content">
+        <div class="video-container">
+            <video id="mainVideo" controls></video>
         </div>
 
-        <div class="video-info" id="infoBox" style="display: none;">
-            <strong id="playingTitle">Nama File: </strong>
+        <div class="now-playing" id="nowPlayingText">Silahkan pilih atau tambah video</div>
+
+        <div class="video-controls-extra">
+            <button class="btn-action pip-btn" onclick="togglePiP()">🖼️ Picture in Picture</button>
+            <button class="btn-action clear-btn" onclick="clearPlaylist()">🗑️ Kosongkan Playlist</button>
         </div>
     </div>
 
     <script>
-        const fileInput = document.getElementById('file-upload');
         const video = document.getElementById('mainVideo');
-        const videoWrapper = document.getElementById('videoWrapper');
-        const controlGroup = document.getElementById('controlGroup');
-        const infoBox = document.getElementById('infoBox');
-        const fileNameDisplay = document.getElementById('fileNameDisplay');
-        const playingTitle = document.getElementById('playingTitle');
+        const playlistContainer = document.getElementById('playlist');
+        const fileInput = document.getElementById('file-upload');
+        const urlInput = document.getElementById('urlInput');
+        const nowPlayingText = document.getElementById('nowPlayingText');
 
-        // Event saat file dipilih
+        let playlist = []; // Array untuk menyimpan objek { name, src, type }
+
+        // 1. Tambah Video dari File Lokal (Multiple)
         fileInput.addEventListener('change', function() {
-            const file = this.files[0];
-            
-            if (file) {
-                // Buat URL sementara untuk file lokal
+            const files = Array.from(this.files);
+            files.forEach(file => {
                 const fileURL = URL.createObjectURL(file);
-                
-                // Set source video
-                video.src = fileURL;
-                
-                // Update UI
-                fileNameDisplay.textContent = `Terpilih: ${file.name}`;
-                playingTitle.textContent = `Memutar: ${file.name}`;
-                
-                // Tampilkan elemen player
-                videoWrapper.style.display = 'block';
-                controlGroup.style.display = 'flex';
-                infoBox.style.display = 'block';
-                
-                // Putar otomatis
-                video.play();
-            }
+                addToPlaylist(file.name, fileURL, 'local');
+            });
         });
 
-        // Fungsi Picture in Picture
+        // 2. Tambah Video dari URL
+        function addOnlineVideo() {
+            const url = urlInput.value.trim();
+            if (url) {
+                // Mencoba mengambil nama dari URL
+                let name = url.split('/').pop().split('?')[0] || "Video Online";
+                if (name.length > 30) name = name.substring(0, 30) + "...";
+                
+                addToPlaylist(name, url, 'online');
+                urlInput.value = "";
+            } else {
+                alert("Masukkan URL terlebih dahulu!");
+            }
+        }
+
+        // 3. Fungsi Inti: Tambah ke Array Playlist
+        function addToPlaylist(name, src, type) {
+            const id = Date.now() + Math.random();
+            playlist.push({ id, name, src, type });
+            renderPlaylist();
+        }
+
+        // 4. Render Tampilan Playlist
+        function renderPlaylist() {
+            playlistContainer.innerHTML = '';
+            playlist.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'playlist-item';
+                div.innerHTML = `
+                    <span onclick="playVideo(${index})">${item.type === 'online' ? '🌐' : '📁'} ${item.name}</span>
+                    <span class="remove-btn" onclick="removeItem(${index})">✕</span>
+                `;
+                playlistContainer.appendChild(div);
+            });
+        }
+
+        // 5. Fungsi Putar Video
+        function playVideo(index) {
+            const item = playlist[index];
+            
+            // Highlight item aktif
+            const items = document.querySelectorAll('.playlist-item');
+            items.forEach(el => el.classList.remove('active'));
+            items[index].classList.add('active');
+
+            // Set Source
+            video.src = item.src;
+            nowPlayingText.textContent = `Memutar: ${item.name}`;
+            video.play().catch(e => console.log("Autoplay diblokir browser, klik play manual."));
+        }
+
+        // 6. Hapus Item Tertentu
+        function removeItem(index) {
+            // Jika yang dihapus adalah video yang sedang diputar, hentikan video
+            if (video.src === playlist[index].src) {
+                video.src = "";
+                nowPlayingText.textContent = "Silahkan pilih atau tambah video";
+            }
+            playlist.splice(index, 1);
+            renderPlaylist();
+        }
+
+        // 7. Hapus Semua
+        function clearPlaylist() {
+            if(confirm("Hapus semua playlist?")) {
+                playlist = [];
+                video.src = "";
+                nowPlayingText.textContent = "Silahkan pilih atau tambah video";
+                renderPlaylist();
+            }
+        }
+
+        // 8. Fitur Picture in Picture
         async function togglePiP() {
             try {
                 if (document.pictureInPictureElement) {
@@ -206,32 +319,13 @@
                     if (video.readyState >= 2) {
                         await video.requestPictureInPicture();
                     } else {
-                        alert("Video belum siap.");
+                        alert("Video belum siap atau belum dimuat.");
                     }
                 }
             } catch (error) {
-                console.error('Gagal masuk ke mode PiP:', error);
-                alert("Browser Anda mungkin tidak mendukung Picture-in-Picture.");
+                alert("Fitur PiP tidak didukung di browser ini.");
             }
         }
-
-        // Fungsi Reset
-        function resetPlayer() {
-            video.pause();
-            video.src = "";
-            videoWrapper.style.display = 'none';
-            controlGroup.style.display = 'none';
-            infoBox.style.display = 'none';
-            fileInput.value = "";
-            fileNameDisplay.textContent = "Tidak ada file terpilih";
-        }
-
-        // Membersihkan memori saat video diganti/ditutup
-        window.addEventListener('unload', () => {
-            if (video.src) {
-                URL.revokeObjectURL(video.src);
-            }
-        });
     </script>
 </body>
 </html>
